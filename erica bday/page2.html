@@ -1,0 +1,280 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<title>Finding memo?</title>
+
+<style>
+body {
+margin: 0;
+overflow: hidden;
+height: 100vh;
+background: radial-gradient(#4b2e83, #2d1b4e);
+color: white;
+text-align: center;
+font-family: Arial, sans-serif;
+display: flex;
+flex-direction: column;
+align-items: center;
+justify-content: center;
+}
+
+#startOverlay {
+position: fixed;
+top: 0; left: 0; width: 100%; height: 100%;
+background: rgba(45, 27, 78, 0.95);
+display: flex;
+flex-direction: column;
+align-items: center;
+justify-content: center;
+z-index: 100;
+}
+
+#startBtn {
+padding: 15px 40px;
+font-size: 22px;
+font-weight: bold;
+background: #c084fc;
+color: white;
+border: none;
+border-radius: 30px;
+cursor: pointer;
+box-shadow: 0 0 20px rgba(192, 132, 252, 0.6);
+}
+
+h1 {
+margin: 10px 0 5px 0;
+font-size: 24px;
+}
+
+#timer {
+font-size: 24px;
+font-weight: bold;
+color: #ff4d4d;
+margin-bottom: 12px;
+background: rgba(0, 0, 0, 0.3);
+padding: 5px 15px;
+border-radius: 10px;
+display: inline-block;
+}
+
+.grid-container {
+display: grid;
+grid-template-columns: repeat(20, 1fr);
+grid-template-rows: repeat(10, 1fr);
+gap: 7px;
+width: 100vw;
+max-width: 950px;
+padding: 12px;
+background: rgba(255, 255, 255, 0.08);
+backdrop-filter: blur(5px);
+border-radius: 15px;
+box-shadow: 0 0 25px rgba(0, 0, 0, 0.4);
+}
+
+.emoji {
+font-size: 20px;
+cursor: pointer;
+user-select: none;
+transition: transform 0.1s ease;
+display: flex;
+align-items: center;
+justify-content: center;
+}
+
+.emoji:active {
+transform: scale(0.8);
+}
+
+#nextBtn {
+display: none;
+padding: 15px 35px;
+border: none;
+border-radius: 25px;
+background: #a855f7;
+color: white;
+font-size: 18px;
+font-weight: bold;
+cursor: pointer;
+margin-top: 20px;
+box-shadow: 0 0 15px #a855f7;
+animation: pulse 1.5s infinite alternate;
+z-index: 10;
+}
+
+@keyframes pulse {
+from { transform: scale(1); }
+to { transform: scale(1.05); }
+}
+
+#celebrationCanvas {
+position: fixed;
+top: 0; left: 0;
+width: 100%; height: 100%;
+pointer-events: none;
+z-index: 5;
+}
+</style>
+</head>
+
+<body>
+
+<div id="startOverlay">
+    <h2 style="margin-bottom: 20px;">Ready to find the emoji mwehehe?</h2>
+    <button id="startBtn" onclick="startGame()">START GAME</button>
+</div>
+
+<canvas id="celebrationCanvas"></canvas>
+
+<h1>Find the winking emoji(😉) within   1 minute </h1>
+<div id="timer">1:00</div>
+
+<div class="grid-container" id="gameGrid"></div>
+
+<button id="nextBtn" onclick="window.location='page3.html'">
+Open Letter 💌
+</button>
+
+<!-- Fixed Local Audio Files Connected Here -->
+<audio id="pressureSound" loop>
+<source src="pressure.mp3" type="audio/mpeg">
+</audio>
+<audio id="wrongSound">
+<source src="wrong.mp3" type="audio/mpeg">
+</audio>
+<audio id="victorySound">
+<source src="victory.mp3" type="audio/mpeg">
+</audio>
+
+<script>
+let timeLeft = 60;
+let timerId;
+let gameActive = false;
+
+const grid = document.getElementById("gameGrid");
+const timerDisplay = document.getElementById("timer");
+const pressureSound = document.getElementById("pressureSound");
+const wrongSound = document.getElementById("wrongSound");
+const victorySound = document.getElementById("victorySound");
+const nextBtn = document.getElementById("nextBtn");
+
+// Generate 10x20 Grid items (total 200 spaces)
+const totalCells = 200;
+const winIndex = Math.floor(Math.random() * totalCells); 
+
+for (let i = 0; i < totalCells; i++) {
+    let emojiDiv = document.createElement("div");
+    emojiDiv.classList.add("emoji");
+
+    if (i === winIndex) {
+        emojiDiv.innerHTML = "😉"; 
+        emojiDiv.onclick = function() { handleWin(); };
+    } else {
+        emojiDiv.innerHTML = "😏"; 
+        emojiDiv.onclick = function() { handleWrong(); };
+    }
+    grid.appendChild(emojiDiv);
+}
+
+function startGame() {
+    document.getElementById("startOverlay").style.display = "none";
+    gameActive = true;
+    
+    pressureSound.volume = 0.4;
+    pressureSound.play().catch(e => console.log("Audio block bypass"));
+    
+    timerId = setInterval(countdown, 1000);
+}
+
+function countdown() {
+    if (!gameActive) return;
+
+    timeLeft--;
+    let minutes = Math.floor(timeLeft / 60);
+    let seconds = timeLeft % 60;
+    if (seconds < 10) seconds = "0" + seconds;
+
+    timerDisplay.innerHTML = `${minutes}:${seconds}`;
+
+    if (timeLeft <= 0) {
+        clearInterval(timerId);
+        gameActive = false;
+        pressureSound.pause();
+        alert("Time's Up! Refresh the page to try again!");
+    }
+}
+
+function handleWrong() {
+    if (!gameActive) return;
+    wrongSound.currentTime = 0;
+    wrongSound.play().catch(e => console.log("Audio error"));
+}
+
+function handleWin() {
+    if (!gameActive) return;
+    gameActive = false;
+    clearInterval(timerId);
+
+    pressureSound.pause();
+    victorySound.play().catch(e => console.log("Audio error"));
+
+    initConfetti();
+    nextBtn.style.display = "block";
+}
+
+// Celebration System Canvas Script
+const canvas = document.getElementById("celebrationCanvas");
+const ctx = canvas.getContext("2d");
+let confetti = [];
+
+function initConfetti() {
+    canvas.width = window.innerWidth;
+    canvas.height = window.innerHeight;
+    for (let i = 0; i < 150; i++) {
+        confetti.push({
+            x: Math.random() * canvas.width,
+            y: Math.random() * canvas.height - canvas.height,
+            r: Math.random() * 6 + 4,
+            d: Math.random() * canvas.height,
+            color: `rgba(${Math.floor(Math.random()*255)}, ${Math.floor(Math.random()*150 + 100)}, 255, 0.8)`,
+            tilt: Math.random() * 10 - 5,
+            tiltAngleIncremental: Math.random() * 0.07 + 0.02,
+            tiltAngle: 0
+        });
+    }
+    animateConfetti();
+}
+
+function animateConfetti() {
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+    let remaining = false;
+    
+    confetti.forEach((p, index) => {
+        p.tiltAngle += p.tiltAngleIncremental;
+        p.y += (Math.cos(p.d) + 3 + p.r / 2) / 2;
+        p.x += Math.sin(p.tiltAngle);
+        p.tilt = Math.sin(p.tiltAngle - index / 3) * 15;
+
+        if (p.y <= canvas.height) remaining = true;
+
+        ctx.beginPath();
+        ctx.lineWidth = p.r;
+        ctx.strokeStyle = p.color;
+        ctx.moveTo(p.x + p.tilt + p.r / 2, p.y);
+        ctx.lineTo(p.x + p.tilt, p.y + p.tilt + p.r / 2);
+        ctx.stroke();
+    });
+
+    if (remaining) {
+        requestAnimationFrame(animateConfetti);
+    }
+}
+
+window.addEventListener('resize', () => {
+    canvas.width = window.innerWidth;
+    canvas.height = window.innerHeight;
+});
+</script>
+
+</body>
+</html>

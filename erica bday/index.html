@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<title>Ericas's Birthday</title>
+
+<style>
+body{
+margin:0;
+height:100vh;
+display:flex;
+justify-content:center;
+align-items:center;
+background:linear-gradient(135deg,#2d1b4e,#4b2e83,#7d5bbe);
+font-family:Arial;
+overflow:hidden;
+color:white;
+}
+
+.box{
+background:rgba(255,255,255,0.1);
+backdrop-filter:blur(10px);
+padding:40px;
+border-radius:20px;
+text-align:center;
+box-shadow:0 0 20px rgba(0,0,0,0.3);
+}
+
+label {
+display: block;
+text-align: center;
+margin-top: 10px;
+font-size: 14px;
+font-weight: bold;
+}
+
+input{
+padding:12px;
+width:250px;
+margin:5px 10px 15px 10px;
+border-radius:10px;
+border:none;
+outline:none;
+}
+
+button{
+padding:12px 25px;
+border:none;
+border-radius:20px;
+background:#c084fc;
+color:white;
+cursor:pointer;
+margin-top: 10px;
+}
+</style>
+</head>
+
+<body>
+
+<div class="box">
+<h1>HAPPIEST BIRTHDAY TO YOU</h1>
+
+<!-- Name Input Section -->
+<label for="name">Enter ur name korektly</label>
+<input type="text" id="name" placeholder="Enter Name">
+
+<!-- Birthday Input Section -->
+<label for="bday">Enter ur bday korektly</label>
+<input type="date" id="bday">
+
+<br>
+<button onclick="nextPage()">Continue</button>
+</div>
+
+<!-- Audio Assets -->
+<audio id="clickSound">
+<source src="click.mp3" type="audio/mpeg">
+</audio>
+
+<script>
+function nextPage(){
+let clickSound = document.getElementById("clickSound");
+let nameValue = document.getElementById("name").value.trim();
+let bdayValue = document.getElementById("bday").value;
+
+// Play the click sound immediately
+clickSound.currentTime = 0;
+clickSound.play().catch(e => console.log("Audio deferred"));
+
+// Validation
+if (nameValue === "" && bdayValue === "") {
+    alert("Please enter your name and birthday botiful");
+    return;
+} else if (nameValue === "") {
+    alert("Don't forget to enter your name botiful");
+    return;
+} else if (bdayValue === "") {
+    alert("Don't forget to select your birthday botiful");
+    return;
+}
+
+localStorage.setItem("name", nameValue);
+localStorage.setItem("bday", bdayValue);
+window.location="page2.html";
+}
+</script>
+
+</body>
+</html>
